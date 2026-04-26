@@ -1,0 +1,61 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+
+# More balanced sample data
+data = {
+    'text': [
+        "Congratulations! You won a free iPhone. Click here",
+        "Meeting at 10am tomorrow",
+        "Win $1000 cash now! Limited time",
+        "Your invoice is attached",
+        "Claim your prize now",
+        "Let's catch up for coffee",
+        "URGENT: Your account will be closed",
+        "Project deadline is Friday",
+        "Free lottery ticket inside",
+        "Team lunch on Wednesday",
+        "Reminder: Doctor appointment tomorrow",
+        "You have been selected for a cash reward",
+        "Can you review my presentation?",
+        "Exclusive deal just for you",
+        "Don't forget our meeting at 3pm"
+    ],
+    'label': [
+        'spam', 'ham', 'spam', 'ham', 'spam',
+        'ham', 'spam', 'ham', 'spam', 'ham',
+        'ham', 'spam', 'ham', 'spam', 'ham'
+    ]
+}
+
+df = pd.DataFrame(data)
+
+X = df['text']
+y = df['label']
+
+vectorizer = TfidfVectorizer()
+X_vectorized = vectorizer.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(X_vectorized, y, test_size=0.3, random_state=42)
+
+model = MultinomialNB()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+accuracy = accuracy_score(y_test, y_pred)
+
+print("Model Accuracy: {:.2f}%".format(accuracy * 100))
+
+test_emails = [
+    "You won a lottery! Claim now",
+    "Reminder: Doctor appointment tomorrow",
+    "Free cash bonus for you"
+]
+
+print("\nTest Results:")
+for email in test_emails:
+    email_vec = vectorizer.transform([email])
+    prediction = model.predict(email_vec)[0]
+    print("'{}' -> {}".format(email, prediction))
